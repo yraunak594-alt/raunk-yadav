@@ -359,13 +359,20 @@
     if(still()||scrollY>extent+innerHeight*.65||v<.001)return;
     shotTime=Math.round(79*v)/30;
     if(!shot.hasAttribute('src')){
-      if(!loading)loading=setTimeout(()=>{
-        loading=0;
-        if(!still() && progress>2.14 && scrollY<extent+innerHeight*.67){
+      // Keep a single request outstanding even when the scroll model is still settling.
+      if(!loading)loading=setTimeout(async()=>{
+        if(still()||progress<=2.14||scrollY>=extent+innerHeight*.67){loading=0;return}
+        try{
+          const r=await fetch(shot.dataset.scrub);
+          if(!r.ok)throw Error('Unable to load insert');
+          const blob=await r.blob();
           shot.preload='auto';
-          fetch(shot.dataset.scrub).then(r=>{if(!r.ok)throw Error();return r.blob()}).then(b=>{shot.src=URL.createObjectURL(b)}).catch(()=>{});
+          shot.src=URL.createObjectURL(blob);
+        }catch{
+          // The key frame stays visible with a direct link to the full film.
+          setTimeout(()=>{loading=0},6000);
         }
-      },190);
+      },130);
     }else seek();
   }
   let activeBeat=-1;
