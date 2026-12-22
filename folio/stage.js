@@ -207,8 +207,8 @@
         vec2 lineWidth=`+(aa?'max(fwidth(wire),vec2(.0001))':'vec2(.023)')+`;
         vec2 stroke=(1.-smoothstep(vec2(.16),vec2(1.05),d/lineWidth))*(1.-smoothstep(vec2(.19),vec2(.66),lineWidth));
         float mesh=max(stroke.x,stroke.y);
-        vec3 clay=vec3(.85,.811,.732)*(.72+.24*max(0.,dot(N,normalize(vec3(-.49,.54,.83))))+.19*f)+s*.09;
-        vec3 drawn=mix(clay*1.1,vec3(.18,.12,.09),mesh*.83);
+        vec3 clay=vec3(.73,.862,1.)*(.72+.24*max(0.,dot(N,normalize(vec3(-.49,.54,.83))))+.19*f)+s*.09;
+        vec3 drawn=mix(clay*1.1,vec3(.032,.16,.545),mesh*.83);
         if(abs(mat-6.)<.5)color+=.32;
         if(abs(mat-5.)<.5)color*=.34;
         if(mat>7.5){
@@ -217,7 +217,7 @@
         }
         float cut=(scene.z*6.5-3.25)+p.y-.24*p.x+R.x*.042;
         float amount=smoothstep(-.55,.55,cut);
-        color=mix(drawn,color,amount)+vec3(.92,.33,.12)*pane(cut,.02,.003,.026)*.92;
+        color=mix(drawn,color,amount)+vec3(.054,.40,1.)*pane(cut,.02,.004,.032)*.94;
         gl_FragColor=vec4(color,1.);
       }`);
     // Nine parts from the saved Blender scene. One indexed draw with material IDs.

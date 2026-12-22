@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="air" x1="0" x2="0" y2="1">
+      <stop stop-color="#e6f2ff"/><stop offset=".66" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="shell" x1=".35" x2=".68" y1=".06" y2=".88">
+      <stop stop-color="#fbfeff"/><stop offset=".48" stop-color="#eaf6ff"/>
+      <stop offset=".86" stop-color="#c4deff"/><stop offset="1" stop-color="#79adff"/>
+    </linearGradient>
+    <linearGradient id="mirror" x1=".31" x2=".72" y1=".26" y2=".9">
+      <stop stop-color="#b6d8ff"/><stop offset=".39" stop-color="#93bfff"/>
+      <stop offset=".58" stop-color="#e6f6ff"/><stop offset=".9" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" x2="1" y1=".33" y2=".75">
+      <stop stop-color="#82b5ff"/><stop offset=".18" stop-color="#e2f0ff"/>
+      <stop offset=".45" stop-color="#fff"/><stop offset=".72" stop-color="#fcfeff"/><stop offset="1" stop-color="#c5e5ff"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1=".42" y2=".55">
+      <stop stop-color="#deeeff"/><stop offset=".34" stop-color="#fff"/><stop offset=".53" stop-color="#fff"/>
+      <stop offset=".86" stop-color="#bfddff"/><stop offset="1" stop-color="#609ffc"/>
+    </linearGradient>
+    <linearGradient id="deep" x1=".8" x2=".22" y1=".9" y2=".24">
+      <stop stop-color="#3578e7"/><stop offset=".43" stop-color="#83b4ff"/><stop offset=".96" stop-color="#fff"/>
+    </linearGradient>
+    <radialGradient id="white" cx=".485" cy=".48" r=".49">
+      <stop offset=".3" stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity=".88"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#air)" d="M0 0H1600V600H0Z"/>
+  <path fill="url(#shell)" d="M0 0H1180C686 196 404 -140 0 258Z"/>
+  <path fill="url(#mirror)" d="M0 259C380 -124 690 202 1180 0 748 201 230 -5 0 377Z"/>
+  <path fill="url(#face)" stroke="white" stroke-width="2" d="M-20 252C314 31 656 531 1218 126 1362 22 1493 -25 1620 -65V650H-20Z"/>
+  <path fill="url(#edge)" stroke="#fff" stroke-width="2" d="M-20 114C304 446 813 570 1255 195 1459 22 1553 -25 1620 -26V630H-20Z"/>
+  <path fill="url(#deep)" stroke="white" stroke-width="2" d="M968 452C1329 391 1380 51 1630 24V617H912Z"/>
+  <path fill="url(#mirror)" stroke="#f5faff" stroke-width="3" d="M1620 146C1400 115 1396 432 876 510L990 652H1620Z"/>
+  <path fill="url(#white)" d="M0 0H1600V600H0Z"/>
+</svg>

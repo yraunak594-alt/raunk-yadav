@@ -109,24 +109,25 @@
       float h=r.y+.27*r.x+.16*r.z;
       float side=r.x-.34*r.y;
       float rim=pow(1.-max(dot(N,V),0.),3.);
-      vec3 silver=vec3(1.,.96,.92);
-      vec3 vermilion=vec3(1.,.175,.048);
+      vec3 silver=vec3(.91,.97,1.);
+      vec3 ice=vec3(.11,.48,1.);
       vec3 col=vec3(.039,.046,.05);
       col+=silver*(.22+.53*smoothstep(-.11,.27,h))*band(h,-.10,.34,.035);
       col+=silver*(.19+.70*(1.-smoothstep(.58,.94,h)))*band(h,.54,1.3,.04);
       col+=silver*(.13+.76*smoothstep(-.72,-.44,h))*band(h,-.80,-.42,.035);
       col+=silver*.72*band(h,.425,.453,.018);
       col+=silver*.9*band(h,-.32,-.299,.021);
-      col+=vec3(.98,.96,.91)*band(side,-.92,-.785,.045);
+      col+=vec3(.8,.95,1.)*band(side,-.92,-.785,.045);
       col+=silver*.65*band(side,.33,.48,.12)*smoothstep(.02,.31,r.z);
-      col+=vermilion*(band(side,.72,.79,.027)+.64*band(h,-.91,-.78,.055));
-      col+=vermilion*.13*smoothstep(.02,.45,r.x)*(1.-smoothstep(-.42,.3,r.y));
+      col+=ice*(band(side,.72,.79,.027)+.64*band(h,-.91,-.78,.055));
+      col+=ice*.13*smoothstep(.02,.45,r.x)*(1.-smoothstep(-.42,.3,r.y));
       float wrap=.50+.5*dot(N,normalize(vec3(-.7,.9,.6)));
-      vec3 red=mix(vec3(.23,.018,.01),vec3(.99,.19,.073),smoothstep(.03,.86,wrap));
-      col=red*(.74+.36*col.r)+vec3(.16,.019,.005)*pow(rim,.53)
-          +silver*.21*pow(max(0.,col.g),2.)
+      vec3 cobalt=mix(vec3(.008,.036,.204),vec3(.067,.316,.975),smoothstep(.02,.92,wrap));
+      col=cobalt*(.82+.45*col.b)+vec3(.02,.11,.28)*pow(rim,.55)
+          +silver*.24*pow(max(0.,col.g),2.)
           +silver*.48*band(h,.465,.493,.012)*smoothstep(.1,.43,r.z)
-          +silver*rim*.40;
+          +silver*rim*.48;
+      col+=vec3(.09,.23,.37)*smoothstep(.68,1.,n.y)*band(h,-.04,.29,.12);
       vec3 peaks=max(col-.70,vec3(0.));
       col=min(col,vec3(.70))+.30*(1.-exp(-3.33*peaks));
       gl_FragColor=vec4(col,1.);
