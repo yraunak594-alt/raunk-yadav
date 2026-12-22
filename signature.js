@@ -1,4 +1,4 @@
-/* RY signature. Draw the eight arms as one continuous beveled chrome surface. */
+/* RY signature. Draw the eight arms as one continuous lacquered surface. */
 (() => {
   'use strict';
   const host = document.querySelector('.sculpture');
@@ -9,8 +9,8 @@
 
   // Join the four rounded bars smoothly, then crown the faces.
   function bar(x,y) {
-    x = Math.abs(x) - .905;
-    y = Math.abs(y) - .053;
+    x = Math.abs(x) - .803;
+    y = Math.abs(y) - .022;
     const a = Math.max(x,0), b = Math.max(y,0);
     return Math.sqrt(a*a + b*b) + Math.min(Math.max(x,y),0);
   }
@@ -21,10 +21,10 @@
   function distance(x,y,z) {
     const a = (x+y)*Math.SQRT1_2, b = (x-y)*Math.SQRT1_2;
     const s = join(join(bar(x,y),bar(y,x)),join(bar(a,b),bar(b,a)));
-    const crown = Math.max(0,s+.053);
-    const t = Math.abs(z)*(1+.32*(x*x+y*y)) - .083 + 1.45*crown*crown;
+    const crown = Math.max(0,s+.022);
+    const t = Math.abs(z)*(1+.32*(x*x+y*y)) - .061 + 1.04*crown*crown;
     const u = Math.max(s,0), v = Math.max(t,0);
-    return Math.sqrt(u*u+v*v) + Math.min(Math.max(s,t),0) - .094;
+    return Math.sqrt(u*u+v*v) + Math.min(Math.max(s,t),0) - .183;
   }
 
   // Solve only one arm. Reflect the top, then turn it through all eight positions.
@@ -109,8 +109,8 @@
       float h=r.y+.27*r.x+.16*r.z;
       float side=r.x-.34*r.y;
       float rim=pow(1.-max(dot(N,V),0.),3.);
-      vec3 silver=vec3(.92,.95,1.);
-      vec3 lime=vec3(.68,1.,.18);
+      vec3 silver=vec3(1.,.96,.92);
+      vec3 vermilion=vec3(1.,.175,.048);
       vec3 col=vec3(.039,.046,.05);
       col+=silver*(.22+.53*smoothstep(-.11,.27,h))*band(h,-.10,.34,.035);
       col+=silver*(.19+.70*(1.-smoothstep(.58,.94,h)))*band(h,.54,1.3,.04);
@@ -119,9 +119,14 @@
       col+=silver*.9*band(h,-.32,-.299,.021);
       col+=vec3(.98,.96,.91)*band(side,-.92,-.785,.045);
       col+=silver*.65*band(side,.33,.48,.12)*smoothstep(.02,.31,r.z);
-      col+=lime*(band(side,.72,.79,.027)+.64*band(h,-.91,-.78,.055));
-      col+=lime*.13*smoothstep(.02,.45,r.x)*(1.-smoothstep(-.42,.3,r.y));
-      col+=silver*rim*.51;
+      col+=vermilion*(band(side,.72,.79,.027)+.64*band(h,-.91,-.78,.055));
+      col+=vermilion*.13*smoothstep(.02,.45,r.x)*(1.-smoothstep(-.42,.3,r.y));
+      float wrap=.50+.5*dot(N,normalize(vec3(-.7,.9,.6)));
+      vec3 red=mix(vec3(.23,.018,.01),vec3(.99,.19,.073),smoothstep(.03,.86,wrap));
+      col=red*(.74+.36*col.r)+vec3(.16,.019,.005)*pow(rim,.53)
+          +silver*.21*pow(max(0.,col.g),2.)
+          +silver*.48*band(h,.465,.493,.012)*smoothstep(.1,.43,r.z)
+          +silver*rim*.40;
       vec3 peaks=max(col-.70,vec3(0.));
       col=min(col,vec3(.70))+.30*(1.-exp(-3.33*peaks));
       gl_FragColor=vec4(col,1.);
