@@ -274,7 +274,7 @@ dialog[open]{animation:rise .38s var(--curve)}
  nav a{font:normal 36px var(--type);padding-block:12px}
  nav a+a{border-top:1px solid var(--edge)}
  .intro{top:15%}
- h1{font-size:20.1vw;margin:.1em 0 .24em}
+ h1{font-size:19.2vw;margin:.1em 0 .24em}
  .role{font-size:clamp(10px,2.72vw,13px);gap:8px;letter-spacing:.06em}
  .primary{font-size:14px;padding:14px 20px}
  .clock{display:none}
@@ -371,7 +371,7 @@ dialog[open]{animation:rise .38s var(--curve)}
 .bottle.flat .reserve,.bottle.flat:before{mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
 @media(max-width:760px) and (min-aspect-ratio:3/5) and (orientation:portrait){
  .intro{top:13%}
- h1{font-size:min(19.2vw,13.5svh);margin-top:.05em;margin-bottom:.12em}
+ h1{font-size:min(18.9vw,13.5svh);margin-top:.05em;margin-bottom:.12em}
  .role{margin:0}
 }
 @media(max-height:685px) and (max-width:520px){.primary{padding:11px 18px}.beat p{font-size:14px}}

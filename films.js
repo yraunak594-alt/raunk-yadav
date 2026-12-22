@@ -134,7 +134,7 @@
     video.pause();
     error.hidden = true;
     one('a', error).href = url;
-    const title = reel ? 'Raunk Yadav / Showreel' : item.dataset.brand + ' / ' + item.dataset.title;
+    const title = reel ? 'Raunak Yadav / Showreel' : item.dataset.brand + ' / ' + item.dataset.title;
     one('.now').textContent = title;
     video.setAttribute('aria-label', title);
     one('.story').replaceChildren(document.getElementById('case-' + key).content.cloneNode(true));
