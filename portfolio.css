@@ -105,3 +105,13 @@ footer span a{text-decoration:underline}
   footer span:nth-child(2){grid-row:2;grid-column:1/-1;font-size:.8125rem}
   footer > a{grid-column:2;grid-row:1}
 }
+
+.votre-stills{padding-bottom:clamp(40px,5vw,90px);border-bottom:1px solid var(--line);margin-bottom:clamp(40px,5vw,90px)}
+.votre-stills a{display:block}
+.votre-stills a:focus-visible{outline-offset:-5px}
+.votre-stills figcaption{pointer-events:none}
+.votre-stills img{height:auto;aspect-ratio:2/3}
+@media(min-width:761px){#votre h2{font-size:min(5.55vw,94px)}}
+.votre-music{margin-top:10px;color:#b8bdb7;font-size:.9rem}
+.votre-music a{text-underline-offset:3px;text-decoration:underline}
+@media(max-width:760px){.votre-stills img{aspect-ratio:9/16}.votre-stills .clip figcaption{font-size:clamp(.58rem,2.5vw,.78rem);line-height:1.18}}
