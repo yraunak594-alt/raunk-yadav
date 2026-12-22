@@ -109,13 +109,26 @@
       float h=r.y+.27*r.x+.16*r.z;
       float side=r.x-.34*r.y;
       float rim=pow(1.-max(dot(N,V),0.),3.);
-      // Satin enamel. Broad softbox reflections follow the modeled ridges.
-      float wrap=.5+.5*dot(N,normalize(vec3(-.65,.81,.58)));
-      vec3 col=mix(vec3(.31,.038,.018),vec3(.94,.249,.12),smoothstep(.1,.98,wrap));
-      vec3 sky=vec3(1.,.89,.79);
-      col+=sky*.17*band(h,.35,.8,.22)*smoothstep(-.9,.5,r.z);
-      col+=sky*.07*band(side,-.95,-.63,.15);
-      col+=sky*rim*.24;
+      vec3 silver=vec3(1.,.96,.92);
+      vec3 vermilion=vec3(1.,.175,.048);
+      vec3 col=vec3(.039,.046,.05);
+      col+=silver*(.22+.53*smoothstep(-.11,.27,h))*band(h,-.10,.34,.035);
+      col+=silver*(.19+.70*(1.-smoothstep(.58,.94,h)))*band(h,.54,1.3,.04);
+      col+=silver*(.13+.76*smoothstep(-.72,-.44,h))*band(h,-.80,-.42,.035);
+      col+=silver*.72*band(h,.425,.453,.018);
+      col+=silver*.9*band(h,-.32,-.299,.021);
+      col+=vec3(.98,.96,.91)*band(side,-.92,-.785,.045);
+      col+=silver*.65*band(side,.33,.48,.12)*smoothstep(.02,.31,r.z);
+      col+=vermilion*(band(side,.72,.79,.027)+.64*band(h,-.91,-.78,.055));
+      col+=vermilion*.13*smoothstep(.02,.45,r.x)*(1.-smoothstep(-.42,.3,r.y));
+      float wrap=.50+.5*dot(N,normalize(vec3(-.7,.9,.6)));
+      vec3 red=mix(vec3(.23,.018,.01),vec3(.99,.19,.073),smoothstep(.03,.86,wrap));
+      col=red*(.74+.36*col.r)+vec3(.16,.019,.005)*pow(rim,.53)
+          +silver*.21*pow(max(0.,col.g),2.)
+          +silver*.48*band(h,.465,.493,.012)*smoothstep(.1,.43,r.z)
+          +silver*rim*.40;
+      vec3 peaks=max(col-.70,vec3(0.));
+      col=min(col,vec3(.70))+.30*(1.-exp(-3.33*peaks));
       gl_FragColor=vec4(col,1.);
     }`;
 
@@ -153,32 +166,27 @@
       if (!host.classList.contains('ready') && gl.getError()===gl.NO_ERROR) host.classList.add('ready');
     };
   }
-  let draw, visible=false, frame=0, last=0, failed=false;
+  let draw, visible=false, frame, last=0, time=0, failed=false;
   let size=0, x=.2, y=.32, roll=.1, tx=0, ty=0, drag=null, spin=0;
   function resize() {
     size=host.clientWidth;
     const w=Math.min(mobile?460:820,Math.round(size*Math.max(1.5,Math.min(devicePixelRatio||1,2))));
-    if (w>0 && w!==canvas.width) {canvas.width=canvas.height=w;wake();}
-  }
-  function wake() {
-    if (!frame && draw && visible && !document.hidden && !reduced.matches && !failed)
-      frame=requestAnimationFrame(animate);
+    if (w>0 && w!==canvas.width) canvas.width=canvas.height=w;
   }
   function animate(now) {
-    frame=0;
+    frame=requestAnimationFrame(animate);
     const dt=Math.min(.05,(now-last)*.001);
-    if (dt < (mobile ? .03 : .015)) {wake();return;}
-    last=now;
-    const lag=1-Math.exp(-dt*9);
-    const ax=.21+tx, ay=.34+ty+spin;
-    x+=(ax-x)*lag;
-    y+=(ay-y)*lag;
-    if (drag===null) spin*=Math.exp(-dt*4.3);
+    if (dt < (mobile ? .03 : .015)) return;
+    time+=dt; last=now;
+    const lag=1-Math.exp(-dt*8);
+    x+=(.17+.15*Math.sin(.84*time)+tx-x)*lag;
+    y+=(.29+.23*Math.sin(.58*time)+ty+spin-y)*lag;
+    roll+=dt*.072;
+    if (drag===null) spin*=Math.exp(-dt*2.45);
     draw(x,y,roll);
-    if(Math.abs(ax-x)+Math.abs(ay-y)>.0005 || (drag===null && Math.abs(spin)>.0005)) wake();
   }
   function update() {
-    cancelAnimationFrame(frame);frame=0;
+    cancelAnimationFrame(frame);
     if (reduced.matches) {
       host.classList.remove('ready');
       canvas.style.visibility='hidden';
@@ -191,7 +199,7 @@
       resize();
       canvas.style.visibility='';
       last=0;
-      wake();
+      frame=requestAnimationFrame(animate);
     } catch {failed=true;host.classList.remove('ready');}
   }
   host.addEventListener('pointerdown', e=>{
@@ -204,13 +212,13 @@
     const rect=host.getBoundingClientRect();
     if (drag!==null) spin=(e.clientX-drag)*5/size;
     ty=(.5-(e.clientX-rect.left)/size)*.62;
-    tx=((e.clientY-rect.top)/size-.5)*.58;wake();
+    tx=((e.clientY-rect.top)/size-.5)*.58;
   });
-  function release(){drag=null;tx=ty=0;wake();}
+  function release(){drag=null;tx=ty=0;}
   for (const evt of ['lostpointercapture','pointerleave','pointercancel']) host.addEventListener(evt,release);
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault(); failed=true; draw=null;
-    cancelAnimationFrame(frame);frame=0;
+    cancelAnimationFrame(frame);
     host.classList.remove('ready');
   });
   canvas.addEventListener('webglcontextrestored',()=>{failed=false;update();});
