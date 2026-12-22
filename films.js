@@ -166,9 +166,8 @@
   let drawer,rig,modelRequested=false,modelFailed=false;
   const view={w:0,h:0,tw:0,th:0,speed:0,turn:0,mid:0,leave:0};
   let cardWidth,extent,scrollPhase=0,progress=0,run=0,lagTime=0,opened=0,phase=-1;
-  let cursor=0,offset=0,destination=0,tween=0,velocity=0,drag=null,hover=-1,holds=false;
-  let suspended=false,until=0,dx=0,dy=0,px=0,py=0;
-  let touched=false;
+  let offset=0,destination=0,tween=0,velocity=0,drag=null,hover=-1,holds=false;
+  let dx=0,dy=0,px=0,py=0;
   const cards=images.map((image,index)=>({image,index,x:0,focus:0,glint:0,intro:1}));
   function resize() {
     const w=flow.clientWidth,h=flow.clientHeight,small=w<=600&&h>300;
@@ -221,7 +220,9 @@
   function preview(id){
     if(id===requested)return;
     endHover();
-    if(id<0||!drawer||still()||!canHover.matches||player.open||credits.open||progress>.1)return;
+    if(id<0||!canHover.matches||player.open||credits.open||progress>.1)return;
+    one('span',hint).textContent='Play '+document.getElementById(images[id].dataset.film).dataset.title;
+    if(!drawer||still())return;
     requested=id;
     dwell=setTimeout(()=>{
       if(hover!==id||requested!==id||drag||player.open||still()||progress>.1)return;
@@ -240,27 +241,26 @@
     const entrance=slow?4:(t-opened)*.001;
     const going=ease(.04,.78,progress);
     view.leave=slow?0:going;
-    view.turn=slow?0:Math.sin(t*.00051)*.27+px*.51;
+    view.turn=slow?0:px*.36;
     const old=offset;
     if(drag&&drag.horizontal){
       offset+=(destination-offset)*(1-Math.exp(-dt*32));
     }else if(tween){
       offset+=(destination-offset)*(1-Math.exp(-dt*7.6));
       if(Math.abs(destination-offset)<.001){offset=destination;tween=0}
-    }else if(!slow){
-      offset+=velocity*dt;velocity*=Math.exp(-dt*4.45);
-      if(!holds&&!drag&&t>until&&entrance>2.1&&progress<.19)offset-=dt*.084;
+    }else{
+      velocity=0;
     }
     view.speed=slow?0:bound((offset-old)/Math.max(dt,.001)*.14,1);
-    const lead=slow?0:going*.91+Math.cos(Math.min(1,entrance/1.45)*Math.PI*.5)**3*.46;
+    const lead=slow?0:going*.91+Math.cos(Math.min(1,entrance/.78)*Math.PI*.5)**3*.46;
     for (const card of cards){
       const slot=(card.index+offset+lead+4)%8;
       const n=(slot+8)%8-4;
       const glow=hover===card.index&&!drag&&!slow&&progress<.14;
       card.x=n*cardWidth;
-      card.intro=slow?1:1-Math.pow(1-clamp((entrance-.06*Math.abs(n)) / 1.45),4);
-      card.focus+=(Number(glow)-card.focus)*(1-Math.exp(-dt*11));
-      card.glint=Math.max(0,1-Math.abs(entrance*2.9-2.56-n)*1.4)*.10;
+      card.intro=slow?1:1-Math.pow(1-clamp((entrance-.045*Math.abs(n)) / .66),4);
+      card.focus+=(Number(glow)*.38-card.focus)*(1-Math.exp(-dt*11));
+      card.glint=0;
     }
     const visible=cards.filter(card=>Math.abs(card.x)<view.w*.635+view.tw*.66 || card.intro<.955).sort((a,b)=>Math.abs(b.x)-Math.abs(a.x));
     if(drawer)drawer(visible,view);
@@ -277,9 +277,10 @@
     }
   }
   function nudge(n) {
+    endHover();hover=-1;flow.classList.remove('over');
     velocity=0;destination=Math.round(tween?destination:offset)-n;
     if(still()){offset=destination;tween=0}else tween=1;
-    until=performance.now()+3600;wake();
+    wake();
   }
   all('[data-step]').forEach(b=>b.addEventListener('click',()=>nudge(Number(b.dataset.step))));
   function pick(e) {
@@ -300,7 +301,7 @@
     if(!e.isPrimary||e.button!==0||progress>.24)return;
     const id=pick(e);
     if(id<0)return;
-    endHover();flow.setPointerCapture(e.pointerId);tween=velocity=0;
+    endHover();flow.setPointerCapture(e.pointerId);tween=velocity=0;destination=offset;
     drag={x:e.clientX,y:e.clientY,base:offset,prev:e.clientX,when:e.timeStamp,horizontal:false,id};
     flow.classList.add('active');wake();
   });
@@ -316,7 +317,9 @@
       hover=pick(e);holds=hover>=0;preview(hover);
       flow.classList.toggle('over',holds);
       const box=flow.getBoundingClientRect();
-      hint.style.transform='translate3d('+(e.clientX-box.left)+'px,'+(e.clientY-box.top)+'px,0)';
+      const edge=hint.offsetWidth/2+12;
+      const left=Math.min(box.width-edge,Math.max(edge,e.clientX-box.left));
+      hint.style.transform='translate3d('+left+'px,'+(e.clientY-box.top)+'px,0)';
     }
     wake();
   });
@@ -325,7 +328,7 @@
     const {id,x,y,horizontal,when}=drag;drag=null;
     if(flow.hasPointerCapture(e.pointerId))flow.releasePointerCapture(e.pointerId);
     flow.classList.remove('active','over');hover=-1;holds=false;
-    until=performance.now()+2200;
+
     if(!horizontal && Math.abs(e.clientY-y)<9 && Math.abs(e.clientX-x)<8 && e.type==='pointerup'){
       velocity=0;
       const key=images[id].dataset.film;
@@ -348,7 +351,6 @@
 
   // Load the short, silent insert only when someone reaches the edit.
   let shotTime=0,loading=0;
-  plate.style.setProperty('--scene','url("'+one('img',plate).src+'")');
   function seek(){
     if(shot.seeking||!shot.readyState||!shot.seekable.length)return;
     if(Math.abs(shot.currentTime-shotTime)>.015){shot.currentTime=shotTime;return}
@@ -417,9 +419,9 @@
           const dir=activeBeat<chapter ? 1 : -1;
           for(const [k,el] of Array.from(beat.children).entries()){
             el.getAnimations().forEach(anim=>anim.cancel());
-            el.animate([{opacity:.18,transform:'translateY('+(dir*22)+'px)',clipPath:dir>0?'inset(0 -6% 88% -6%)':'inset(88% -6% 0 -6%)'},
-                        {opacity:1,transform:'translateY(0)',clipPath:'inset(-25% -6%)'}],
-                       {duration:500,delay:45*k,easing:'cubic-bezier(.19,.78,.17,1)',fill:'backwards'});
+            el.animate([{opacity:0,transform:'translateY('+(dir*12)+'px)'},
+                        {opacity:1,transform:'translateY(0)'}],
+                       {duration:380,delay:45*k,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
           }
         }
       }
@@ -453,7 +455,11 @@
     if(progress>.005&&progress<1.7&&!modelRequested)beginModel();
     if(progress!==phase||progress>.34)renderChapter();
     phase=progress;
-    if(scrollY<extent+innerHeight&&((progress<.72&&(!still()||drag||tween))||progress!==scrollPhase||Math.abs(dx-px)+Math.abs(dy-py)>.001))wake();
+    // Stop drawing a static film strip after the entrance and preview fades.
+    const highlighted=!drag&&!still()&&progress<.14 ? hover : -1;
+    const settling=cards.some(c=>Math.abs(c.focus-(c.index===highlighted ? .38 : 0))>.001);
+    const changing=(!still()&&t-opened<860)||drag||tween||view.playing||view.mix>.001||settling;
+    if(scrollY<extent+innerHeight&&((progress<.72&&changing)||progress!==scrollPhase||Math.abs(dx-px)+Math.abs(dy-py)>.001))wake();
   }
   addEventListener('scroll',scrollYChanged,{passive:true});
   addEventListener('resize',resize);
